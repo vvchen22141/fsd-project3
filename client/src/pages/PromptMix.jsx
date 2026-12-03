@@ -4,6 +4,7 @@ import { useApp } from '../AppContext'
 import { totalTime } from '../format'
 import SongTable from '../components/SongTable'
 import SavePlaylist from '../components/SavePlaylist'
+import PlayBubble from '../components/PlayBubble'
 
 const examples = ['murder mystery dinner', 'late night study session', 'beach road trip', 'pre-game workout', 'rainy breakup']
 
@@ -61,13 +62,13 @@ export default function PromptMix() {
               <h2>{result.songs.length} songs, {totalTime(result.songs)}</h2>
               <p className="muted">
                 {result.fallback
-                  ? 'No theme matched, so this is a random pick.'
+                  ? 'No theme matched, so this is a random pick'
                   : `Matched tags: ${result.tags.join(', ')}`}
               </p>
             </div>
             <div className="btn-row">
               <button className="btn ghost" onClick={() => generate(result.prompt)}>Regenerate</button>
-              <button className="btn ghost" onClick={() => playSong(result.songs, 0)}>Play all</button>
+              <PlayBubble small label="Play all" onClick={() => playSong(result.songs, 0)} />
             </div>
           </div>
           <SongTable songs={result.songs} />

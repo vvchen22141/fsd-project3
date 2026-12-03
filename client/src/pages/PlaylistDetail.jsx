@@ -4,6 +4,7 @@ import api, { errorMessage } from '../api'
 import { useApp } from '../AppContext'
 import { totalTime } from '../format'
 import SongTable from '../components/SongTable'
+import PlayBubble from '../components/PlayBubble'
 
 export default function PlaylistDetail() {
   const { id } = useParams()
@@ -62,9 +63,9 @@ export default function PlaylistDetail() {
       ) : (
         <h1>{playlist.name}</h1>
       )}
-      <p className="lead">{playlist.songs.length} songs, {totalTime(playlist.songs)}</p>
+      <p className="lead num">{playlist.songs.length} songs, {totalTime(playlist.songs)}</p>
       <div className="btn-row">
-        {playlist.songs.length > 0 && <button className="btn" onClick={() => playSong(playlist.songs, 0)}>Play</button>}
+        {playlist.songs.length > 0 && <PlayBubble label="Play" onClick={() => playSong(playlist.songs, 0)} />}
         <button className="btn ghost" onClick={() => setEditing(true)}>Rename</button>
         <button className="btn ghost" onClick={removePlaylist}>Delete playlist</button>
       </div>
@@ -72,7 +73,7 @@ export default function PlaylistDetail() {
       <div className="panel">
         <SongTable
           songs={playlist.songs}
-          empty="This playlist is empty."
+          empty="This playlist is empty"
           renderAction={(s) => <button className="link-btn" onClick={() => removeSong(s._id)}>Remove</button>}
         />
       </div>

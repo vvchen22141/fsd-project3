@@ -3,10 +3,13 @@ import api, { errorMessage } from '../api'
 import { useApp } from '../AppContext'
 import SongTable from '../components/SongTable'
 import SavePlaylist from '../components/SavePlaylist'
+import PlayBubble from '../components/PlayBubble'
 
 const SIZE = 300
 const C = SIZE / 2
-const COLORS = ['#f0a030', '#7b3fa0', '#d9622b', '#4b2a6b', '#e8b85c', '#a24fb5', '#c4501f', '#5f3585']
+// sky, deep water, leaf and pine, alternating light and dark so neighbours read apart
+const COLORS = ['#5fd0ee', '#14506a', '#86d16a', '#1f5a3c', '#a6e4f7', '#0f3d55', '#b5e39a', '#2a6b4a']
+const INK = ['#062230', '#eaf2f8', '#0d2a12', '#eaf2f8', '#062230', '#eaf2f8', '#0d2a12', '#eaf2f8']
 
 function point(angle, r) {
   const rad = (angle * Math.PI) / 180
@@ -75,6 +78,7 @@ export default function Roulette() {
 
       <div className="roulette">
         <div className="wheel-box">
+          <div className="wheel-wrap">
           <div className="pointer" aria-hidden="true" />
           <svg
             viewBox={`0 0 ${SIZE} ${SIZE}`}
@@ -91,40 +95,43 @@ export default function Roulette() {
               const label = song.title.length > 15 ? `${song.title.slice(0, 14)}…` : song.title
               return (
                 <g key={song._id}>
-                  <path d={`M ${C} ${C} L ${x0} ${y0} A ${C - 4} ${C - 4} 0 0 1 ${x1} ${y1} Z`} fill={COLORS[i % COLORS.length]} stroke="#12091a" strokeWidth="2" />
+                  <path d={`M ${C} ${C} L ${x0} ${y0} A ${C - 4} ${C - 4} 0 0 1 ${x1} ${y1} Z`} fill={COLORS[i % COLORS.length]} stroke="#0b1118" strokeWidth="2" />
                   <text
                     transform={`rotate(${center - 90} ${C} ${C})`}
                     x={C + C - 18}
                     y={C}
                     textAnchor="end"
                     dominantBaseline="middle"
-                    fill="#fff"
+                    fill={INK[i % INK.length]}
                     fontSize="12"
-                    fontWeight="600"
+                    fontWeight="500"
+                    fontFamily="'Source Sans 3', system-ui, sans-serif"
                   >
                     {label}
                   </text>
                 </g>
               )
             })}
-            <circle cx={C} cy={C} r="18" fill="#12091a" />
           </svg>
+          <div className="wheel-gloss" aria-hidden="true" />
+          <div className="wheel-hub" aria-hidden="true" />
+          </div>
           <button className="btn spin" onClick={spin} disabled={spinning || wheel.length < 2}>
             {spinning ? 'Spinning' : 'Spin'}
           </button>
-          {wheel.length < 2 && !spinning && <p className="muted">Not enough songs left for the wheel. Add more in the Library.</p>}
+          {wheel.length < 2 && !spinning && <p className="muted">Not enough songs left for the wheel. Add more in the Library</p>}
           {error && <p className="error">{error}</p>}
         </div>
 
         <div className="panel picks">
           <div className="panel-head">
-            <h2>Your picks ({picks.length})</h2>
-            {picks.length > 0 && <button className="btn ghost" onClick={() => playSong(picks, 0)}>Play</button>}
+            <h2>Your picks<span className="count">{picks.length}</span></h2>
+            {picks.length > 0 && <PlayBubble small label="Play picks" onClick={() => playSong(picks, 0)} />}
           </div>
-          {winner && <p className="winner">Landed on {winner.title} by {winner.artist}</p>}
+          {winner && <p className="winner">Landed on <strong>{winner.title}</strong> by {winner.artist}</p>}
           <SongTable
             songs={picks}
-            empty="Spin to add your first song."
+            empty="Spin to add your first song"
             renderAction={(s) => <button className="link-btn" onClick={() => removePick(s._id)}>Remove</button>}
           />
           <SavePlaylist songs={picks} defaultName="Roulette picks" />

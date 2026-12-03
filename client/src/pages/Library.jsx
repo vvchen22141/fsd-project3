@@ -43,7 +43,7 @@ export default function Library() {
     try {
       const { data } = await api.get('/itunes/search', { params: { term } })
       setResults(data)
-      if (data.length === 0) setMessage('No songs found. Try a different search.')
+      if (data.length === 0) setMessage('No songs found. Try a different search')
     } catch (err) {
       setMessage(errorMessage(err))
     } finally {
@@ -83,7 +83,7 @@ export default function Library() {
       <div className="panel">
         <SongTable
           songs={songs}
-          empty="No songs match your search."
+          empty="No songs match your search"
           renderAction={
             user.isGuest
               ? undefined
@@ -96,8 +96,8 @@ export default function Library() {
 
       <section className="panel">
         <h2>Add songs from iTunes</h2>
-        <p className="muted">Search for any song or artist. Added songs play a 30 second preview.</p>
-        <form className="toolbar" onSubmit={runSearch}>
+        <p className="muted" style={{ margin: '4px 0 16px' }}>Search for any song or artist. Added songs play a 30 second preview</p>
+        <form className="toolbar" style={{ marginBottom: 16 }} onSubmit={runSearch}>
           <input value={term} onChange={(e) => setTerm(e.target.value)} placeholder="Song or artist" aria-label="Search iTunes" />
           <input value={tagText} onChange={(e) => setTagText(e.target.value)} placeholder="Tags for prompt mixes, e.g. horror, dark" aria-label="Tags for added songs" />
           <button className="btn" type="submit" disabled={searching}>{searching ? 'Searching' : 'Search'}</button>
@@ -111,7 +111,7 @@ export default function Library() {
                 <strong>{song.title}</strong>
                 <small>{song.artist} · {song.album} · {song.year} · {formatTime(song.duration)}</small>
               </span>
-              <button className="btn ghost" disabled={song.inLibrary} onClick={() => add(song)}>
+              <button className="btn ghost small" disabled={song.inLibrary} onClick={() => add(song)}>
                 {song.inLibrary ? 'Added' : 'Add'}
               </button>
             </li>

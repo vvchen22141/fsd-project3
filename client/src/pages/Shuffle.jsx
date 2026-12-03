@@ -5,6 +5,7 @@ import { useApp } from '../AppContext'
 import { totalTime } from '../format'
 import SongTable from '../components/SongTable'
 import SavePlaylist from '../components/SavePlaylist'
+import PlayBubble from '../components/PlayBubble'
 
 const labels = {
   length: { asc: 'Shortest to longest', desc: 'Longest to shortest', mix: 'Random order of minute groups' },
@@ -54,7 +55,7 @@ export default function Shuffle() {
         <div className="panel">
           <div className="panel-head">
             <h2>{songs.length} songs, {totalTime(songs)}</h2>
-            <button className="btn ghost" onClick={() => playSong(songs, 0)}>Play all</button>
+            <PlayBubble small label="Play all" onClick={() => playSong(songs, 0)} />
           </div>
           <SongTable songs={songs} />
           <SavePlaylist songs={songs} defaultName={by === 'length' ? 'Length shuffle' : 'Year shuffle'} />

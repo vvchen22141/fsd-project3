@@ -2,7 +2,7 @@ import { useApp } from '../AppContext'
 import { formatTime } from '../format'
 import Cover from './Cover'
 
-export default function SongTable({ songs, renderAction, empty = 'No songs to show yet.' }) {
+export default function SongTable({ songs, renderAction, empty = 'No songs to show yet' }) {
   const { playSong, current } = useApp()
 
   if (songs.length === 0) return <p className="muted pad">{empty}</p>
@@ -14,8 +14,8 @@ export default function SongTable({ songs, renderAction, empty = 'No songs to sh
           <tr>
             <th>Title</th>
             <th>Album</th>
-            <th>Year</th>
-            <th>Time</th>
+            <th className="n">Year</th>
+            <th className="n">Time</th>
             {renderAction && <th></th>}
           </tr>
         </thead>
@@ -32,8 +32,8 @@ export default function SongTable({ songs, renderAction, empty = 'No songs to sh
                 </button>
               </td>
               <td>{song.album}</td>
-              <td>{song.year}</td>
-              <td>{formatTime(song.duration)}</td>
+              <td className="n">{song.year}</td>
+              <td className="n">{formatTime(song.duration)}</td>
               {renderAction && <td className="action">{renderAction(song)}</td>}
             </tr>
           ))}

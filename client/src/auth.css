@@ -1,21 +1,43 @@
-.user-box { display: flex; align-items: center; gap: 14px; }
-.user-box .btn { padding: 8px 18px; }
-.avatar { width: 40px; height: 40px; border-radius: 50%; background: var(--accent); color: #1a0f24; display: grid; place-items: center; font-weight: 600; }
-.user-name { display: block; font-weight: 500; }
+.user-box { display: flex; align-items: center; gap: 12px; }
+.avatar { width: 32px; height: 32px; border-radius: 50%; background: var(--raised); border: 1px solid var(--line); color: var(--text); display: grid; place-items: center; font-size: 13px; font-weight: 500; }
+.user-name { display: block; font-weight: 500; font-size: 14px; line-height: 18px; }
+.user-box small { font-size: 12px; line-height: 16px; }
+.user-box .btn { margin-left: 8px; }
 
-.login { position: fixed; inset: 0; overflow-y: auto; display: grid; place-items: center; padding: 24px; background: var(--bg); }
-.login-card { width: 100%; max-width: 400px; background: linear-gradient(180deg, #34204a 0%, #26152f 100%); border-radius: 28px; padding: 36px 32px; display: flex; flex-direction: column; gap: 14px; }
-.login-card .logo { font-size: 2.4rem; }
-.login-card p { margin: 0 0 6px; }
-.login-tabs { display: flex; gap: 8px; }
-.login-tabs button { flex: 1; background: none; border: 0; border-bottom: 2px solid transparent; padding: 8px; color: var(--muted); }
-.login-tabs button.active { color: var(--accent); border-color: var(--accent); }
-.login-form { display: flex; flex-direction: column; gap: 14px; }
-.login-form label { display: flex; flex-direction: column; gap: 6px; color: var(--muted); font-size: 0.9rem; }
+.login { position: fixed; inset: 0; overflow-y: auto; display: grid; place-items: center; padding: 24px; background: var(--bg-deep); }
+.login-card {
+  width: 100%;
+  max-width: 400px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.login-card .logo { font-size: 24px; }
+.login-card > p { margin: -8px 0 8px; color: var(--text-2); }
+.login-tabs { display: flex; gap: 4px; padding: 4px; background: var(--raised); border-radius: 10px; }
+.login-tabs button {
+  flex: 1;
+  height: 32px;
+  background: none;
+  border: 0;
+  border-radius: 6px;
+  color: var(--text-2);
+  font-size: 14px;
+  transition: background-color 150ms var(--ease), color 150ms var(--ease);
+}
+.login-tabs button:hover { color: var(--text); }
+.login-tabs button.active { background: var(--card); color: var(--text); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 1px 2px rgba(0, 0, 0, 0.3); }
+.login-form { display: flex; flex-direction: column; gap: 16px; }
+.login-form label { display: flex; flex-direction: column; gap: 8px; color: var(--text-2); font-size: 14px; }
 .login-card .btn { width: 100%; }
-.divider { text-align: center; color: var(--muted); font-size: 0.85rem; }
-.login-note { text-align: center; line-height: 1.4; }
+.divider { display: flex; align-items: center; gap: 12px; color: var(--muted); font-size: 13px; }
+.divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: var(--line); }
+.login-note { text-align: center; }
 
-@media (max-width: 1000px) {
+@media (max-width: 900px) {
   .user-box small { display: none; }
 }

@@ -1,14 +1,17 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { CalendarRange, Disc3, MessageSquareText, Timer } from 'lucide-react'
 import api from '../api'
 import { useApp } from '../AppContext'
+import Cover from '../components/Cover'
+import PlayBubble from '../components/PlayBubble'
 import SongTable from '../components/SongTable'
 
 const tools = [
-  ['/shuffle', 'Shuffle by length', 'Shortest to longest, or mixed by minute', 'tile-a'],
-  ['/shuffle?by=year', 'Shuffle by year', 'Walk through decades in a new order', 'tile-b'],
-  ['/roulette', 'Roulette', 'Spin the wheel and keep what it lands on', 'tile-c'],
-  ['/prompt', 'Prompt mix', 'Describe a theme and get a playlist', 'tile-d']
+  ['/shuffle', 'Shuffle by length', 'Shortest to longest, or mixed by minute', Timer],
+  ['/shuffle?by=year', 'Shuffle by year', 'Walk through decades in a new order', CalendarRange],
+  ['/roulette', 'Roulette', 'Spin the wheel and keep what it lands on', Disc3],
+  ['/prompt', 'Prompt mix', 'Describe a theme and get a playlist', MessageSquareText]
 ]
 
 export default function Home() {
@@ -25,43 +28,46 @@ export default function Home() {
     <div className="home">
       <section className="hero">
         <div>
-          <h1>Mix it up</h1>
-          <p>Four ways to play your library that a normal shuffle button never offers.</p>
-          {daily.length > 0 && (
-            <button className="btn" onClick={() => playSong(daily, 0)}>
-              Play today's mix
-            </button>
-          )}
+          <h1>Play your library in a new order</h1>
+          <p>Shuffle by length or year, spin a roulette wheel or describe a mood. Today's mix walks through your decades at random.</p>
+          {daily.length > 0 && <PlayBubble label="Play today's mix" onClick={() => playSong(daily, 0)} />}
         </div>
-        <svg viewBox="0 0 300 160" className="wave" aria-hidden="true">
-          <path d="M0 110 C 40 20, 80 20, 110 80 S 180 150, 220 70 S 280 20, 300 60" fill="none" stroke="currentColor" strokeWidth="26" strokeLinecap="round" />
-        </svg>
+        <div className="bubbles" aria-hidden="true">
+          {[0, 1, 2].map((i) => (
+            <div key={i} className={`bubble bubble-${i + 1}`}>
+              <Cover song={daily[i]} size={i === 0 ? 224 : i === 1 ? 96 : 64} />
+            </div>
+          ))}
+        </div>
       </section>
 
-      <section className="tiles">
-        {tools.map(([to, title, text, cls]) => (
-          <Link to={to} key={title} className={`tile ${cls}`}>
+      <section className="tools">
+        {tools.map(([to, title, text, Icon]) => (
+          <Link to={to} key={title} className="tool">
+            <Icon size={20} strokeWidth={1.5} />
             <strong>{title}</strong>
             <span>{text}</span>
           </Link>
         ))}
       </section>
 
-      <section className="panel daily">
+      <section className="panel">
         <div className="panel-head">
-          <h2>Daily mix</h2>
-          <Link to="/library">Explore all</Link>
+          <h2>Today's mix</h2>
+          <Link to="/library">Open library</Link>
         </div>
         <SongTable songs={daily} />
       </section>
 
-      <section className="stats">
-        <h2>Statistics</h2>
-        <div className="stat-row">
-          <div className="stat"><strong>{stats ? `${stats.hours} hours` : '-'}</strong><span>Total time</span></div>
-          <div className="stat"><strong>{stats ? stats.tracks : '-'}</strong><span>Tracks</span></div>
-          <div className="stat"><strong>{playlists.length}</strong><span>Playlists</span></div>
+      <section className="panel stats">
+        <div className="panel-head">
+          <h2>Your library</h2>
         </div>
+        <dl>
+          <div className="stat"><dt>Listening time</dt><dd>{stats ? stats.hours : '–'}<span>hours</span></dd></div>
+          <div className="stat"><dt>Tracks</dt><dd>{stats ? stats.tracks : '–'}</dd></div>
+          <div className="stat"><dt>Playlists</dt><dd>{playlists.length}</dd></div>
+        </dl>
       </section>
     </div>
   )

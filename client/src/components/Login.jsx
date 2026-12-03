@@ -30,9 +30,9 @@ export default function Login() {
     <div className="login">
       <div className="login-card">
         <span className="logo">Muify</span>
-        <p className="muted">Shuffle your music in ways a normal player can't.</p>
+        <p>Play your library by length, year, a roulette wheel or a mood</p>
 
-        <div className="login-tabs" role="tablist">
+        <div className="login-tabs">
           <button type="button" className={mode === 'login' ? 'active' : ''} onClick={() => setMode('login')}>Sign in</button>
           <button type="button" className={mode === 'register' ? 'active' : ''} onClick={() => setMode('register')}>Create account</button>
         </div>
