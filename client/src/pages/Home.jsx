@@ -12,7 +12,7 @@ const tools = [
   ['/shuffle', 'Shuffle by length', 'Shortest to longest, or mixed by minute', Timer],
   ['/shuffle?by=year', 'Shuffle by year', 'Walk through decades in a new order', CalendarRange],
   ['/roulette', 'Roulette', 'Spin the wheel and keep what it lands on', Disc3],
-  ['/prompt', 'Prompt mix', 'Describe a theme and get a playlist', MessageSquareText]
+  ['/prompt', 'Mix', 'Describe a theme and get a playlist', MessageSquareText]
 ]
 
 export default function Home() {
@@ -22,9 +22,8 @@ export default function Home() {
   const { user } = useAuth()
 
   useEffect(() => {
-    // Guests start from an empty library, so their stats begin at 0 instead of the shared totals
-    if (user.isGuest) setStats({ hours: 0, tracks: 0 })
-    else api.get('/songs/stats').then((r) => setStats(r.data))
+    // Tracks always counts the shared library, default songs included. Guests start their listening time at 0
+    api.get('/songs/stats').then((r) => setStats(user.isGuest ? { ...r.data, hours: 0 } : r.data))
     api.get('/shuffle', { params: { by: 'year', dir: 'mix' } }).then((r) => setDaily(r.data.slice(0, 6)))
   }, [user.isGuest])
 

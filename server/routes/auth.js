@@ -43,8 +43,16 @@ router.post('/login', async (req, res, next) => {
 
 router.post('/guest', async (req, res, next) => {
   try {
-    const user = await User.create({ username: `guest-${crypto.randomBytes(3).toString('hex')}`, isGuest: true })
-    res.status(201).json(session(user))
+    // random names can collide, so retry a few times before giving up
+    for (let attempt = 0; attempt < 5; attempt++) {
+      try {
+        const user = await User.create({ username: `guest-${crypto.randomBytes(4).toString('hex')}`, isGuest: true })
+        return res.status(201).json(session(user))
+      } catch (err) {
+        if (err.code !== 11000) throw err
+      }
+    }
+    res.status(503).json({ error: 'Could not create a guest session, try again' })
   } catch (err) {
     next(err)
   }

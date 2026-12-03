@@ -99,7 +99,7 @@ export default function Library() {
         <p className="muted" style={{ margin: '4px 0 16px' }}>Search for any song or artist. Added songs play a 30 second preview</p>
         <form className="toolbar" style={{ marginBottom: 16 }} onSubmit={runSearch}>
           <input value={term} onChange={(e) => setTerm(e.target.value)} placeholder="Song or artist" aria-label="Search iTunes" />
-          <input value={tagText} onChange={(e) => setTagText(e.target.value)} placeholder="Tags for prompt mixes, e.g. horror, dark" aria-label="Tags for added songs" />
+          <input value={tagText} onChange={(e) => setTagText(e.target.value)} placeholder="Tags for mixes, e.g. horror, dark" aria-label="Tags for added songs" />
           <button className="btn" type="submit" disabled={searching}>{searching ? 'Searching' : 'Search'}</button>
         </form>
         {message && <p className="error">{message}</p>}

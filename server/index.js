@@ -30,7 +30,9 @@ const port = process.env.PORT || 5000
 
 mongoose
   .connect(process.env.MONGO_URI || 'mongodb://127.0.0.1:27017/muify')
-  .then(() => {
+  .then(async () => {
+    // bring database indexes in line with the models (drops stale ones like the old unique email and itunesId)
+    await Promise.all([require('./models/User').syncIndexes(), require('./models/Song').syncIndexes()])
     app.listen(port, () => console.log(`Server running on port ${port}`))
     return seed().catch((err) => console.warn('Seeding failed:', err.message))
   })

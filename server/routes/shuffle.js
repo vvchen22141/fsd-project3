@@ -1,5 +1,7 @@
 const router = require('express').Router()
 const Song = require('../models/Song')
+const { requireAuth } = require('../middleware/auth')
+const { libraryFilter } = require('../lib/library')
 
 function shuffle(list) {
   const arr = [...list]
@@ -10,11 +12,11 @@ function shuffle(list) {
   return arr
 }
 
-router.get('/', async (req, res, next) => {
+router.get('/', requireAuth, async (req, res, next) => {
   try {
     const by = req.query.by === 'year' ? 'year' : 'length'
     const dir = ['asc', 'desc', 'mix'].includes(req.query.dir) ? req.query.dir : 'mix'
-    const songs = await Song.find()
+    const songs = await Song.find(libraryFilter(req.user))
     const value = (s) => (by === 'year' ? s.year : s.duration)
 
     if (dir === 'asc') return res.json(shuffle(songs).sort((a, b) => value(a) - value(b)))

@@ -8,7 +8,7 @@ const links = [
   ['/library', 'Library', Library],
   ['/shuffle', 'Shuffle', Shuffle],
   ['/roulette', 'Roulette', Disc3],
-  ['/prompt', 'Prompt mix', MessageSquareText]
+  ['/prompt', 'Mix', MessageSquareText]
 ]
 
 export default function Sidebar() {

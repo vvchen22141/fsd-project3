@@ -16,7 +16,7 @@ export default function Playlists() {
       <h1>My playlists</h1>
       {playlists.length === 0 ? (
         <p className="lead">
-          You have not saved anything yet. Try <Link to="/roulette">Roulette</Link>, <Link to="/shuffle">Shuffle</Link> or <Link to="/prompt">Prompt mix</Link>.
+          You have not saved anything yet. Try <Link to="/roulette">Roulette</Link>, <Link to="/shuffle">Shuffle</Link> or <Link to="/prompt">Mix</Link>.
         </p>
       ) : (
         <div className="card-grid">

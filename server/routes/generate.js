@@ -1,5 +1,7 @@
 const router = require('express').Router()
 const Song = require('../models/Song')
+const { requireAuth } = require('../middleware/auth')
+const { libraryFilter } = require('../lib/library')
 
 const themes = {
   murder: ['horror', 'dark', 'suspense', 'mystery'],
@@ -38,7 +40,7 @@ const themes = {
   happy: ['happy', 'summer']
 }
 
-router.post('/', async (req, res, next) => {
+router.post('/', requireAuth, async (req, res, next) => {
   try {
     const prompt = String(req.body.prompt || '').toLowerCase().trim()
     if (!prompt) return res.status(400).json({ error: 'Enter a theme or prompt' })
@@ -49,7 +51,7 @@ router.post('/', async (req, res, next) => {
       if (prompt.includes(word)) tags.forEach((t, i) => (weights[t] = (weights[t] || 0) + (tags.length - i)))
     })
 
-    const songs = await Song.find()
+    const songs = await Song.find(libraryFilter(req.user))
     const known = new Set(songs.flatMap((s) => s.tags))
     prompt.split(/\W+/).forEach((w) => {
       if (known.has(w)) weights[w] = (weights[w] || 0) + 3

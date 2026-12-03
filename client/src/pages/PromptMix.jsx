@@ -41,7 +41,7 @@ export default function PromptMix() {
 
   return (
     <div className="page">
-      <h1>Prompt mix</h1>
+      <h1>Mix</h1>
       <p className="lead">Describe an occasion or a mood. The mix is built from the tags that match your words.</p>
 
       <form className="panel prompt-form" onSubmit={submit}>

@@ -1,5 +1,7 @@
 const router = require('express').Router()
 const Playlist = require('../models/Playlist')
+const Song = require('../models/Song')
+const { inLibrary } = require('../lib/library')
 const { requireAuth } = require('../middleware/auth')
 
 router.use(requireAuth)
@@ -28,7 +30,11 @@ router.post('/', async (req, res, next) => {
   try {
     const { name, songIds = [] } = req.body
     if (!name || !name.trim()) return res.status(400).json({ error: 'Playlist name is required' })
-    const playlist = await Playlist.create({ name, songs: songIds, owner: req.user._id })
+    // only songs from this user's own library can go into their playlist
+    const ids = [...new Set(songIds.map(String))]
+    const owned = await Song.countDocuments(inLibrary(req.user, { _id: { $in: ids } }))
+    if (owned !== ids.length) return res.status(400).json({ error: 'Some of those songs are not in your library' })
+    const playlist = await Playlist.create({ name, songs: ids, owner: req.user._id })
     res.status(201).json(await playlist.populate('songs'))
   } catch (err) {
     next(err)
