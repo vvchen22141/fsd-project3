@@ -4,10 +4,16 @@ const cors = require('cors')
 const mongoose = require('mongoose')
 const seed = require('./seed')
 
+if (!process.env.JWT_SECRET) {
+  console.error('JWT_SECRET is not set. Add it to server/.env, or to the environment variables on Render.')
+  process.exit(1)
+}
+
 const app = express()
 app.use(cors())
 app.use(express.json())
 
+app.use('/api/auth', require('./routes/auth'))
 app.use('/api/songs', require('./routes/songs'))
 app.use('/api/itunes', require('./routes/itunes'))
 app.use('/api/shuffle', require('./routes/shuffle'))

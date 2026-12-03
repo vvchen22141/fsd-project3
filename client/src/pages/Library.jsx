@@ -1,12 +1,14 @@
 import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import api, { errorMessage } from '../api'
+import { useAuth } from '../AuthContext'
 import { formatTime } from '../format'
 import Cover from '../components/Cover'
 import SongTable from '../components/SongTable'
 
 export default function Library() {
   const [params] = useSearchParams()
+  const { user } = useAuth()
   const [songs, setSongs] = useState([])
   const [q, setQ] = useState(params.get('q') || '')
   const [sort, setSort] = useState('title')
@@ -82,9 +84,13 @@ export default function Library() {
         <SongTable
           songs={songs}
           empty="No songs match your search."
-          renderAction={(s) => (
-            <button className="link-btn" onClick={() => remove(s._id)}>Delete</button>
-          )}
+          renderAction={
+            user.isGuest
+              ? undefined
+              : (s) => (
+                  <button className="link-btn" onClick={() => remove(s._id)}>Delete</button>
+                )
+          }
         />
       </div>
 

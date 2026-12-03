@@ -1,11 +1,13 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react'
 import api from './api'
+import { useAuth } from './AuthContext'
 
 const AppContext = createContext(null)
 
 export const useApp = () => useContext(AppContext)
 
 export function AppProvider({ children }) {
+  const { user } = useAuth()
   const [playlists, setPlaylists] = useState([])
   const [queue, setQueue] = useState([])
   const [index, setIndex] = useState(0)
@@ -27,8 +29,19 @@ export function AppProvider({ children }) {
   }, [])
 
   useEffect(() => {
-    refreshPlaylists().catch(() => {})
-  }, [refreshPlaylists])
+    if (user) {
+      refreshPlaylists().catch(() => {})
+      return
+    }
+    const audio = audioRef.current
+    audio.pause()
+    audio.removeAttribute('src')
+    queueRef.current = []
+    setPlaylists([])
+    setQueue([])
+    setRecent([])
+    setElapsed(0)
+  }, [user, refreshPlaylists])
 
   const load = (list, i) => {
     const audio = audioRef.current

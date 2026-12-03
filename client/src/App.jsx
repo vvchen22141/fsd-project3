@@ -1,4 +1,6 @@
 import { Navigate, Route, Routes } from 'react-router-dom'
+import { useAuth } from './AuthContext'
+import Login from './components/Login.jsx'
 import Header from './components/Header.jsx'
 import Sidebar from './components/Sidebar.jsx'
 import Player from './components/Player.jsx'
@@ -11,6 +13,11 @@ import Playlists from './pages/Playlists.jsx'
 import PlaylistDetail from './pages/PlaylistDetail.jsx'
 
 export default function App() {
+  const { user, ready } = useAuth()
+
+  if (!ready) return null
+  if (!user) return <Login />
+
   return (
     <div className="shell">
       <Header />

@@ -10,6 +10,8 @@ A playlist mixer with shuffle modes and playlist generators that regular music a
 - Library with search, sorting and deleting songs, plus a search box that adds real songs from the iTunes Search API
 - Real 30 second previews play from the player bar, with album artwork
 - Save, rename and delete playlists, remove songs from them
+- Sign in, create an account, or continue as a guest (JWT auth with hashed passwords)
+- Playlists belong to the signed-in user
 - Player bar with queue, next and previous
 
 ## Stack
@@ -18,7 +20,11 @@ React, React Router, Axios, Vite, Node, Express, MongoDB, Mongoose
 
 ## Run locally
 
-You need Node 18+ and a MongoDB connection string (local or MongoDB Atlas).
+You need Node 18+ and a MongoDB connection string (local or MongoDB Atlas). The server also needs a `JWT_SECRET` in `server/.env`. Generate one with:
+
+```
+node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+```
 
 ```
 cd server
@@ -41,6 +47,10 @@ Open http://localhost:5173. The first time the server connects to an empty datab
 
 | Method | Route | Purpose |
 | --- | --- | --- |
+| POST | /api/auth/register | Create an account, returns a token |
+| POST | /api/auth/login | Sign in, returns a token |
+| POST | /api/auth/guest | Start a guest session |
+| GET | /api/auth/me | Current user |
 | GET | /api/songs | List songs, supports `q`, `sort`, `dir` |
 | GET | /api/songs/stats | Totals for the home page |
 | GET | /api/itunes/search | Search iTunes, query `term` |

@@ -1,26 +1,19 @@
-import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
-
-const targets = { home: '/', library: '/library', shuffle: '/shuffle', roulette: '/roulette', prompt: '/prompt', mix: '/prompt', playlists: '/playlists' }
+import { useAuth } from '../AuthContext'
 
 export default function Header() {
-  const [text, setText] = useState('')
-  const navigate = useNavigate()
-
-  const submit = (e) => {
-    e.preventDefault()
-    const key = text.trim().toLowerCase()
-    if (targets[key]) navigate(targets[key])
-    else navigate(`/library?q=${encodeURIComponent(text.trim())}`)
-    setText('')
-  }
+  const { user, logout } = useAuth()
 
   return (
     <header className="header">
       <span className="logo">Muify</span>
-      <form onSubmit={submit} className="navigate">
-        <input value={text} onChange={(e) => setText(e.target.value)} placeholder="Navigate or search songs" aria-label="Navigate or search songs" />
-      </form>
+      <div className="user-box">
+        <div className="avatar" aria-hidden="true">{user.username[0].toUpperCase()}</div>
+        <div>
+          <span className="user-name">{user.isGuest ? 'Guest' : user.username}</span>
+          <small>{user.isGuest ? 'Playlists are lost after sign out' : 'Signed in'}</small>
+        </div>
+        <button className="btn ghost" onClick={logout}>Sign out</button>
+      </div>
     </header>
   )
 }

@@ -1,6 +1,7 @@
 const router = require('express').Router()
 const Song = require('../models/Song')
 const { genreTags } = require('../lib/itunes')
+const { requireAuth, requireAccount } = require('../middleware/auth')
 
 const sortable = ['title', 'artist', 'year', 'duration']
 
@@ -34,7 +35,7 @@ router.get('/stats', async (req, res, next) => {
   }
 })
 
-router.post('/', async (req, res, next) => {
+router.post('/', requireAuth, async (req, res, next) => {
   try {
     const { title, artist, album, year, duration, tags, genre, previewUrl, artwork, itunesId } = req.body
     const list = Array.isArray(tags) && tags.length > 0 ? tags : genreTags(genre)
@@ -57,7 +58,7 @@ router.post('/', async (req, res, next) => {
   }
 })
 
-router.delete('/:id', async (req, res, next) => {
+router.delete('/:id', requireAuth, requireAccount, async (req, res, next) => {
   try {
     const song = await Song.findByIdAndDelete(req.params.id)
     if (!song) return res.status(404).json({ error: 'Song not found' })

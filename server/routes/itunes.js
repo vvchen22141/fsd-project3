@@ -1,8 +1,9 @@
 const router = require('express').Router()
 const Song = require('../models/Song')
 const { search } = require('../lib/itunes')
+const { requireAuth } = require('../middleware/auth')
 
-router.get('/search', async (req, res) => {
+router.get('/search', requireAuth, async (req, res) => {
   const term = String(req.query.term || '').trim()
   if (!term) return res.status(400).json({ error: 'Enter something to search for' })
   try {
