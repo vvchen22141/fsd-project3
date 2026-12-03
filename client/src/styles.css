@@ -14,6 +14,7 @@
   --accent-ink: #04202b;
   --danger: #ef6b6f;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --card-radius: 12px;
 
   /* the signature glass: used by .bubble and .bubble-btn only */
   --glass-aqua: radial-gradient(circle at 34% 26%, #d4f6ff 0%, #74dbf3 22%, #2fb2da 58%, #12789e 100%);
@@ -127,9 +128,18 @@ input:hover, select:hover { border-color: var(--line-strong); }
 .page { max-width: 1280px; }
 
 /* Surfaces */
-.panel { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 24px; margin-bottom: 24px; }
+.panel { background: var(--card); border: 1px solid var(--line); border-radius: var(--card-radius); padding: 24px; margin-bottom: 24px; }
 .panel-head { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 16px; }
 .panel-head p { margin: 4px 0 0; }
+
+/* G2 card corners: a superellipse meets the straight edge with zero curvature, so the corner
+   flows into the side instead of the kink a circular arc leaves. A squircle reads tighter than a
+   circle at the same radius, so the radius grows where the shape is supported. Browsers without
+   corner-shape fall back to plain 12px round corners. */
+@supports (corner-shape: squircle) {
+  :root { --card-radius: 20px; }
+  .panel, .hero, .tool, .login-card { corner-shape: squircle; }
+}
 
 /* Buttons */
 .btn {
@@ -221,7 +231,7 @@ input:hover, select:hover { border-color: var(--line-strong); }
   gap: 32px;
   min-height: 320px;
   padding: 40px 48px;
-  border-radius: 20px;
+  border-radius: var(--card-radius);
   border: 1px solid var(--line);
   background: linear-gradient(180deg, #111a25 0%, #0d141d 100%);
   overflow: hidden;
@@ -254,7 +264,7 @@ input:hover, select:hover { border-color: var(--line-strong); }
   flex-direction: column;
   gap: 4px;
   padding: 20px;
-  border-radius: 14px;
+  border-radius: var(--card-radius);
   border: 1px solid var(--line);
   background: var(--card);
   color: var(--text);

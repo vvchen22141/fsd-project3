@@ -10,7 +10,7 @@
   max-width: 400px;
   background: var(--card);
   border: 1px solid var(--line);
-  border-radius: 20px;
+  border-radius: var(--card-radius);
   padding: 32px;
   display: flex;
   flex-direction: column;
