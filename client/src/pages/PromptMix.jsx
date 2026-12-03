@@ -44,7 +44,7 @@ export default function PromptMix() {
       <p className="lead">Describe an occasion or a mood. The mix is built from the tags that match your words.</p>
 
       <form className="panel prompt-form" onSubmit={submit}>
-        <input value={prompt} onChange={(e) => setPrompt(e.target.value)} placeholder='Try "murder mystery" or "gym"' aria-label="Playlist prompt" />
+        <input value={prompt} onChange={(e) => setPrompt(e.target.value)} placeholder="Describe a theme or mood" aria-label="Playlist prompt" />
         <button className="btn" type="submit" disabled={loading || !prompt.trim()}>{loading ? 'Building' : 'Generate'}</button>
         <div className="chips">
           {examples.map((ex) => (
@@ -61,7 +61,7 @@ export default function PromptMix() {
               <h2>{result.songs.length} songs, {totalTime(result.songs)}</h2>
               <p className="muted">
                 {result.fallback
-                  ? 'No theme matched, so this is a random pick. Try words like horror, party or study.'
+                  ? 'No theme matched, so this is a random pick.'
                   : `Matched tags: ${result.tags.join(', ')}`}
               </p>
             </div>

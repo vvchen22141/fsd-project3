@@ -1,14 +1,14 @@
 const genreMap = [
   ['soundtrack', ['suspense', 'dark']],
   ['score', ['suspense', 'focus']],
-  ['metal', ['workout', 'dark']],
-  ['hip-hop', ['workout', 'party']],
-  ['rap', ['workout', 'party']],
+  ['metal', ['workout', 'dark', 'horror']],
+  ['hip-hop', ['workout', 'party', 'dark']],
+  ['rap', ['workout', 'party', 'dark']],
   ['dance', ['dance', 'party', 'workout']],
   ['electronic', ['dance', 'party', 'workout']],
   ['house', ['dance', 'party']],
   ['pop', ['happy', 'party']],
-  ['rock', ['workout', 'retro']],
+  ['rock', ['workout', 'retro', 'dark']],
   ['punk', ['workout', 'party']],
   ['classical', ['focus', 'sleep', 'chill']],
   ['jazz', ['chill', 'romantic']],
@@ -19,7 +19,7 @@ const genreMap = [
   ['ambient', ['sleep', 'chill', 'focus']],
   ['new age', ['sleep', 'chill', 'focus']],
   ['easy listening', ['sleep', 'chill']],
-  ['alternative', ['chill', 'sad']],
+  ['alternative', ['chill', 'sad', 'dark']],
   ['indie', ['chill', 'sad']],
   ['singer/songwriter', ['sad', 'romantic']],
   ['latin', ['dance', 'party', 'summer']],
@@ -36,24 +36,52 @@ function genreTags(genre = '') {
   return [...tags]
 }
 
-async function search(term, limit = 25) {
-  const params = new URLSearchParams({ term, media: 'music', entity: 'song', limit: String(limit) })
-  const res = await fetch(`https://itunes.apple.com/search?${params}`, { signal: AbortSignal.timeout(10000) })
-  if (!res.ok) throw new Error(`iTunes search failed with status ${res.status}`)
-  const data = await res.json()
-  return data.results
-    .filter((r) => r.trackId && r.previewUrl && r.trackTimeMillis && r.releaseDate)
-    .map((r) => ({
-      itunesId: r.trackId,
-      title: r.trackName,
-      artist: r.artistName,
-      album: r.collectionName || 'Single',
-      year: new Date(r.releaseDate).getFullYear(),
-      duration: Math.round(r.trackTimeMillis / 1000),
-      previewUrl: r.previewUrl,
-      artwork: (r.artworkUrl100 || '').replace('100x100bb', '300x300bb'),
-      genre: r.primaryGenreName || ''
-    }))
+function normalize(r) {
+  return {
+    itunesId: r.trackId,
+    title: r.trackName,
+    artist: r.artistName,
+    album: r.collectionName || 'Single',
+    year: new Date(r.releaseDate).getFullYear(),
+    duration: Math.round(r.trackTimeMillis / 1000),
+    previewUrl: r.previewUrl,
+    artwork: (r.artworkUrl100 || '').replace('100x100bb', '300x300bb'),
+    genre: r.primaryGenreName || ''
+  }
 }
 
-module.exports = { search, genreTags }
+const usable = (r) => r.trackId && r.previewUrl && r.trackTimeMillis && r.releaseDate
+
+async function getJson(url) {
+  const res = await fetch(url, { signal: AbortSignal.timeout(15000) })
+  if (!res.ok) throw new Error(`Request failed with status ${res.status}`)
+  return res.json()
+}
+
+async function search(term, limit = 25) {
+  const params = new URLSearchParams({ term, media: 'music', entity: 'song', limit: String(limit) })
+  const data = await getJson(`https://itunes.apple.com/search?${params}`)
+  return data.results.filter(usable).map(normalize)
+}
+
+async function topSongIds() {
+  for (const count of [100, 50]) {
+    try {
+      const data = await getJson(`https://rss.applemarketingtools.com/api/v2/us/music/most-played/${count}/songs.json`)
+      return data.feed.results.map((r) => r.id)
+    } catch (err) {
+      if (count === 50) throw err
+    }
+  }
+}
+
+async function lookup(ids) {
+  const found = []
+  for (let i = 0; i < ids.length; i += 100) {
+    const data = await getJson(`https://itunes.apple.com/lookup?id=${ids.slice(i, i + 100).join(',')}`)
+    found.push(...data.results.filter(usable).map(normalize))
+  }
+  return found
+}
+
+module.exports = { search, lookup, topSongIds, genreTags }
