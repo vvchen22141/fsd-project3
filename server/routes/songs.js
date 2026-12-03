@@ -1,5 +1,6 @@
 const router = require('express').Router()
 const Song = require('../models/Song')
+const { genreTags } = require('../lib/itunes')
 
 const sortable = ['title', 'artist', 'year', 'duration']
 
@@ -35,17 +36,23 @@ router.get('/stats', async (req, res, next) => {
 
 router.post('/', async (req, res, next) => {
   try {
-    const { title, artist, album, year, duration, tags } = req.body
+    const { title, artist, album, year, duration, tags, genre, previewUrl, artwork, itunesId } = req.body
+    const list = Array.isArray(tags) && tags.length > 0 ? tags : genreTags(genre)
     const song = await Song.create({
       title,
       artist,
       album: album || undefined,
       year: Number(year),
       duration: Number(duration),
-      tags: Array.isArray(tags) ? tags : String(tags || '').split(',').map((t) => t.trim().toLowerCase()).filter(Boolean)
+      tags: list,
+      genre,
+      previewUrl,
+      artwork,
+      itunesId
     })
     res.status(201).json(song)
   } catch (err) {
+    if (err.code === 11000) return res.status(409).json({ error: 'That song is already in your library' })
     next(err)
   }
 })

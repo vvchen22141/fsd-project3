@@ -9,6 +9,7 @@ app.use(cors())
 app.use(express.json())
 
 app.use('/api/songs', require('./routes/songs'))
+app.use('/api/itunes', require('./routes/itunes'))
 app.use('/api/shuffle', require('./routes/shuffle'))
 app.use('/api/roulette', require('./routes/roulette'))
 app.use('/api/generate', require('./routes/generate'))
@@ -23,8 +24,10 @@ const port = process.env.PORT || 5000
 
 mongoose
   .connect(process.env.MONGO_URI || 'mongodb://127.0.0.1:27017/muify')
-  .then(seed)
-  .then(() => app.listen(port, () => console.log(`Server running on port ${port}`)))
+  .then(() => {
+    app.listen(port, () => console.log(`Server running on port ${port}`))
+    return seed().catch((err) => console.warn('Seeding failed:', err.message))
+  })
   .catch((err) => {
     console.error('Could not start server:', err.message)
     process.exit(1)

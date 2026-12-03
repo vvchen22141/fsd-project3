@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import api, { errorMessage } from '../api'
+import { formatTime } from '../format'
+import Cover from '../components/Cover'
 import SongTable from '../components/SongTable'
-
-const blank = { title: '', artist: '', album: '', year: '', duration: '', tags: '' }
 
 export default function Library() {
   const [params] = useSearchParams()
@@ -11,8 +11,12 @@ export default function Library() {
   const [q, setQ] = useState(params.get('q') || '')
   const [sort, setSort] = useState('title')
   const [dir, setDir] = useState('asc')
-  const [form, setForm] = useState(blank)
-  const [error, setError] = useState('')
+
+  const [term, setTerm] = useState('')
+  const [tagText, setTagText] = useState('')
+  const [results, setResults] = useState([])
+  const [searching, setSearching] = useState(false)
+  const [message, setMessage] = useState('')
 
   useEffect(() => {
     setQ(params.get('q') || '')
@@ -24,24 +28,38 @@ export default function Library() {
     load()
   }, [q, sort, dir])
 
-  const add = async (e) => {
-    e.preventDefault()
-    setError('')
-    try {
-      await api.post('/songs', { ...form, duration: Number(form.duration) * 60 || 0 })
-      setForm(blank)
-      load()
-    } catch (err) {
-      setError(errorMessage(err))
-    }
-  }
-
   const remove = async (id) => {
     await api.delete(`/songs/${id}`)
     load()
   }
 
-  const set = (key) => (e) => setForm({ ...form, [key]: e.target.value })
+  const runSearch = async (e) => {
+    e.preventDefault()
+    if (!term.trim()) return
+    setMessage('')
+    setSearching(true)
+    try {
+      const { data } = await api.get('/itunes/search', { params: { term } })
+      setResults(data)
+      if (data.length === 0) setMessage('No songs found. Try a different search.')
+    } catch (err) {
+      setMessage(errorMessage(err))
+    } finally {
+      setSearching(false)
+    }
+  }
+
+  const add = async (song) => {
+    setMessage('')
+    const tags = tagText.split(',').map((t) => t.trim().toLowerCase()).filter(Boolean)
+    try {
+      await api.post('/songs', { ...song, tags })
+      setResults((list) => list.map((r) => (r.itunesId === song.itunesId ? { ...r, inLibrary: true } : r)))
+      load()
+    } catch (err) {
+      setMessage(errorMessage(err))
+    }
+  }
 
   return (
     <div className="page">
@@ -70,19 +88,30 @@ export default function Library() {
         />
       </div>
 
-      <form className="panel add-form" onSubmit={add}>
-        <h2>Add a song</h2>
-        <div className="grid">
-          <input placeholder="Title" value={form.title} onChange={set('title')} required />
-          <input placeholder="Artist" value={form.artist} onChange={set('artist')} required />
-          <input placeholder="Album" value={form.album} onChange={set('album')} />
-          <input placeholder="Year" type="number" value={form.year} onChange={set('year')} required />
-          <input placeholder="Length in minutes (3.5)" type="number" step="0.01" min="0.1" value={form.duration} onChange={set('duration')} required />
-          <input placeholder="Tags, comma separated" value={form.tags} onChange={set('tags')} />
-        </div>
-        <button className="btn" type="submit">Add song</button>
-        {error && <span className="error">{error}</span>}
-      </form>
+      <section className="panel">
+        <h2>Add songs from iTunes</h2>
+        <p className="muted">Search for any song or artist. Added songs play a 30 second preview.</p>
+        <form className="toolbar" onSubmit={runSearch}>
+          <input value={term} onChange={(e) => setTerm(e.target.value)} placeholder="Song or artist" aria-label="Search iTunes" />
+          <input value={tagText} onChange={(e) => setTagText(e.target.value)} placeholder="Tags for prompt mixes, e.g. horror, dark" aria-label="Tags for added songs" />
+          <button className="btn" type="submit" disabled={searching}>{searching ? 'Searching' : 'Search'}</button>
+        </form>
+        {message && <p className="error">{message}</p>}
+        <ul className="results">
+          {results.map((song) => (
+            <li key={song.itunesId}>
+              <Cover song={song} size={44} />
+              <span className="result-text">
+                <strong>{song.title}</strong>
+                <small>{song.artist} · {song.album} · {song.year} · {formatTime(song.duration)}</small>
+              </span>
+              <button className="btn ghost" disabled={song.inLibrary} onClick={() => add(song)}>
+                {song.inLibrary ? 'Added' : 'Add'}
+              </button>
+            </li>
+          ))}
+        </ul>
+      </section>
     </div>
   )
 }

@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useState } from 'react'
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react'
 import api from './api'
 
 const AppContext = createContext(null)
@@ -11,7 +11,13 @@ export function AppProvider({ children }) {
   const [index, setIndex] = useState(0)
   const [playing, setPlaying] = useState(false)
   const [elapsed, setElapsed] = useState(0)
+  const [length, setLength] = useState(30)
   const [recent, setRecent] = useState([])
+
+  const audioRef = useRef(null)
+  if (!audioRef.current) audioRef.current = new Audio()
+  const queueRef = useRef([])
+  const indexRef = useRef(0)
 
   const current = queue[index] || null
 
@@ -24,37 +30,57 @@ export function AppProvider({ children }) {
     refreshPlaylists().catch(() => {})
   }, [refreshPlaylists])
 
-  const start = (list, i) => {
+  const load = (list, i) => {
+    const audio = audioRef.current
+    const song = list[i]
+    queueRef.current = list
+    indexRef.current = i
     setQueue(list)
     setIndex(i)
     setElapsed(0)
-    setPlaying(true)
-    const song = list[i]
     setRecent((r) => [song, ...r.filter((s) => s._id !== song._id)].slice(0, 6))
+    audio.src = song.previewUrl || ''
+    if (song.previewUrl) audio.play().catch(() => setPlaying(false))
   }
 
-  const step = useCallback(
-    (dir) => {
-      if (queue.length === 0) return
-      const next = (index + dir + queue.length) % queue.length
-      start(queue, next)
-    },
-    [queue, index]
-  )
+  const step = (dir) => {
+    const list = queueRef.current
+    if (list.length === 0) return
+    load(list, (indexRef.current + dir + list.length) % list.length)
+  }
 
   useEffect(() => {
-    if (!playing || !current) return
-    const timer = setInterval(() => {
-      setElapsed((e) => {
-        if (e + 1 >= current.duration) {
-          step(1)
-          return 0
-        }
-        return e + 1
-      })
-    }, 1000)
-    return () => clearInterval(timer)
-  }, [playing, current, step])
+    const audio = audioRef.current
+    const onTime = () => setElapsed(audio.currentTime)
+    const onMeta = () => setLength(audio.duration || 30)
+    const onEnd = () => step(1)
+    const onPlay = () => setPlaying(true)
+    const onPause = () => setPlaying(false)
+    audio.addEventListener('timeupdate', onTime)
+    audio.addEventListener('loadedmetadata', onMeta)
+    audio.addEventListener('ended', onEnd)
+    audio.addEventListener('play', onPlay)
+    audio.addEventListener('pause', onPause)
+    return () => {
+      audio.removeEventListener('timeupdate', onTime)
+      audio.removeEventListener('loadedmetadata', onMeta)
+      audio.removeEventListener('ended', onEnd)
+      audio.removeEventListener('play', onPlay)
+      audio.removeEventListener('pause', onPause)
+    }
+  }, [])
+
+  const toggle = () => {
+    const audio = audioRef.current
+    if (!current || !current.previewUrl) return
+    if (audio.paused) audio.play().catch(() => {})
+    else audio.pause()
+  }
+
+  const seek = (value) => {
+    audioRef.current.currentTime = value
+    setElapsed(value)
+  }
 
   const value = {
     playlists,
@@ -63,12 +89,13 @@ export function AppProvider({ children }) {
     current,
     playing,
     elapsed,
+    length,
     recent,
-    playSong: start,
+    playSong: load,
     next: () => step(1),
     prev: () => step(-1),
-    toggle: () => current && setPlaying((p) => !p),
-    seek: setElapsed
+    toggle,
+    seek
   }
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>

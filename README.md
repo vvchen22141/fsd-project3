@@ -7,7 +7,8 @@ A playlist mixer with shuffle modes and playlist generators that regular music a
 - Shuffle by song length or release year (ascending, descending, or mixed within buckets)
 - Roulette: spin a wheel to pick songs one at a time and build a playlist
 - Prompt mix: describe a theme such as "murder mystery" and get a matching playlist
-- Library with search, sorting, adding and deleting songs
+- Library with search, sorting and deleting songs, plus a search box that adds real songs from the iTunes Search API
+- Real 30 second previews play from the player bar, with album artwork
 - Save, rename and delete playlists, remove songs from them
 - Player bar with queue, next and previous
 
@@ -34,7 +35,7 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:5173. The server seeds 36 songs the first time it connects to an empty database.
+Open http://localhost:5173. The first time the server connects to an empty database it loads real songs from the iTunes Search API, which takes about a minute. To wipe the songs and playlists and load a fresh set, run `npm run reseed` in `server/`.
 
 ## API
 
@@ -42,7 +43,8 @@ Open http://localhost:5173. The server seeds 36 songs the first time it connects
 | --- | --- | --- |
 | GET | /api/songs | List songs, supports `q`, `sort`, `dir` |
 | GET | /api/songs/stats | Totals for the home page |
-| POST | /api/songs | Add a song |
+| GET | /api/itunes/search | Search iTunes, query `term` |
+| POST | /api/songs | Add a song to the library |
 | DELETE | /api/songs/:id | Delete a song |
 | GET | /api/shuffle | Query `by=length\|year`, `dir=asc\|desc\|mix` |
 | GET | /api/roulette/wheel | Random wheel of songs, `exclude` and `size` |
