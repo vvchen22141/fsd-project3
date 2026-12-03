@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { CalendarRange, Disc3, MessageSquareText, Timer } from 'lucide-react'
 import api from '../api'
 import { useApp } from '../AppContext'
+import { useAuth } from '../AuthContext'
 import Cover from '../components/Cover'
 import PlayBubble from '../components/PlayBubble'
 import SongTable from '../components/SongTable'
@@ -18,11 +19,14 @@ export default function Home() {
   const [stats, setStats] = useState(null)
   const [daily, setDaily] = useState([])
   const { playlists, playSong } = useApp()
+  const { user } = useAuth()
 
   useEffect(() => {
-    api.get('/songs/stats').then((r) => setStats(r.data))
+    // Guests start from an empty library, so their stats begin at 0 instead of the shared totals
+    if (user.isGuest) setStats({ hours: 0, tracks: 0 })
+    else api.get('/songs/stats').then((r) => setStats(r.data))
     api.get('/shuffle', { params: { by: 'year', dir: 'mix' } }).then((r) => setDaily(r.data.slice(0, 6)))
-  }, [])
+  }, [user.isGuest])
 
   return (
     <div className="home">
