@@ -30,7 +30,6 @@ export default function Login() {
     <div className="login">
       <div className="login-card">
         <span className="logo">Muify</span>
-        <p>Play your library by length, year, a roulette wheel or a mood</p>
 
         <div className="login-tabs">
           <button type="button" className={mode === 'login' ? 'active' : ''} onClick={() => setMode('login')}>Sign in</button>
@@ -38,27 +37,23 @@ export default function Login() {
         </div>
 
         <form onSubmit={submit} className="login-form">
-          <label>
-            Username
-            <input value={username} onChange={(e) => setUsername(e.target.value)} autoComplete="username" required />
-          </label>
-          <label>
-            Password
-            <input
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
-              required
-            />
-          </label>
+          <input value={username} onChange={(e) => setUsername(e.target.value)} placeholder="Username" aria-label="Username" autoComplete="username" required />
+          <input
+            type="password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            placeholder="Password"
+            aria-label="Password"
+            autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
+            required
+          />
           {error && <span className="error">{error}</span>}
           <button className="btn" type="submit" disabled={busy}>{mode === 'login' ? 'Sign in' : 'Create account'}</button>
         </form>
 
-        <span className="divider">or</span>
+        <hr className="divider" />
         <button className="btn ghost" type="button" disabled={busy} onClick={() => run(guest)}>Continue as guest</button>
-        <small className="login-note">Guests can save playlists, but they are lost after signing out, and guests cannot delete songs from the library.</small>
+        <small className="login-note">Sign in to save your changes</small>
       </div>
     </div>
   )

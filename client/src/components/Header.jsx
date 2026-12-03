@@ -11,7 +11,7 @@ export default function Header() {
         <div className="avatar" aria-hidden="true">{user.isGuest ? 'G' : user.username[0].toUpperCase()}</div>
         <div>
           <span className="user-name">{user.isGuest ? 'Guest' : user.username}</span>
-          <small>{user.isGuest ? 'Playlists are lost when you sign in' : 'Signed in'}</small>
+          {!user.isGuest && <small>Signed in</small>}
         </div>
         {/* Guests have no account to sign out of: leaving the guest session takes them to the sign in screen */}
         {user.isGuest ? (
